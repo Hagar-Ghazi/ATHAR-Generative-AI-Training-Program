@@ -1,14 +1,7 @@
 """
-Week 3 Assignment - Your First API Call
-
 Sends a system prompt and a user prompt to an OpenAI-compatible chat-completions
-endpoint, prints the model's answer, reports token usage, and estimates the
-call cost from the provider's per-million-token rates.
-
-Supported providers (configured via .env or --provider):
-  - openai : OpenAI API (requires OPENAI_API_KEY in .env)
-  - gemini : Google Gemini OpenAI-compatible endpoint (requires GEMINI_API_KEY in .env)
-  - ollama : Local Ollama server at http://localhost:11434/v1/ (free, no real key needed)
+endpoint, prints the model's answer, reports token usage and estimates the
+call cost from the provider's per-million-token rates
 """
 
 from __future__ import annotations
