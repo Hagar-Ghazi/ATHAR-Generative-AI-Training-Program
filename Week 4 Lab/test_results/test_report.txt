@@ -1,0 +1,413 @@
+STUDENT GRADE CALCULATOR - TEST REPORT
+======================================
+Date: 2026-12-03   Python 3.12.0   pytest 9.0.3   Windows 11
+Test file: test_grade_calculator.py (34 test cases incl. parametrised ones)
+
+Run A - ORIGINAL Copilot code (original_copilot_output/grade_calculator_copilot_original.py,
+        SHA-256 d7c70345...b64fd192, unchanged):   25 passed, 9 failed
+Run B - CORRECTED code (grade_calculator_corrected.py): 34 passed, 0 failed
+
+Commands:
+  A:  GRADE_MODULE=original python -m pytest -v -rA test_grade_calculator.py
+  B:  python -m pytest -v -rA test_grade_calculator.py
+
+PER-TEST SUMMARY
+----------------
+Columns: test | input | expected | original (actual) | corrected (actual)
+
+Normal scores            | [(18,20),(15,20),(40,60)], 50      | 73 / 100 / 73.0 / Pass        | as expected - PASS            | PASS
+Decimal scores           | [(17.5,20),(12.25,20)], 50         | 29.75 / 40 / 74.375 / Pass    | as expected - PASS            | PASS
+Non-terminating %        | [(2,3)], 50                        | 66.666...%, Pass              | 66.66666666666667 - PASS      | PASS
+Custom threshold         | example, 75 and 73                 | Fail, Pass                    | Fail, Pass - PASS             | PASS
+Exact threshold          | [(50,100)], 50                     | Pass                          | Pass - PASS                   | PASS
+Slightly below           | [(49.99,100)], 50                  | Fail                          | Fail - PASS                   | PASS
+Slightly above           | [(50.01,100)], 50                  | Pass                          | Pass - PASS                   | PASS
+49.5% not rounded up     | [(99,200)], 50                     | Fail                          | Fail - PASS                   | PASS
+Float rounding at limit  | [(0.7,1),(0.1,1)], 40              | Pass (exactly 40%)            | Pass - PASS                   | PASS
+Threshold 0 and 100      | [(0,10)]@0, [(10,10)]@100, [(9.5,10)]@100 | Pass, Pass, Fail       | as expected - PASS            | PASS
+Empty assessments        | [], 50                             | ValueError                    | ValueError - PASS             | PASS
+Negative score           | [(-1,20),(15,20)], 50              | ValueError                    | ValueError - PASS             | PASS
+Score above maximum      | [(21,20)], 50                      | ValueError                    | ValueError - PASS             | PASS
+Zero total maximum       | [(0,0)], 50                        | ValueError, no ZeroDivision   | ValueError - PASS             | PASS
+Invalid threshold value  | -1, -0.01, 100.01, 150, nan, inf   | ValueError (x6)               | ValueError - PASS (x6)        | PASS (x6)
+Non-finite score         | nan, inf                           | ValueError (x2)               | ValueError - PASS (x2)        | PASS (x2)
+Malformed pair           | [(18,)], 50                        | ValueError                    | ValueError - PASS             | PASS
+Wrong-type score         | "18", None, True                   | TypeError (x3)                | ValueError "...must be a number." - FAIL (x3) | PASS (x3)
+Wrong-type threshold     | "50", None, True                   | TypeError (x3)                | ValueError "Passing percentage must be a number." - FAIL (x3) | PASS (x3)
+Non-iterable input       | None, 50                           | TypeError                     | ValueError "Assessments must be a non-empty iterable..." - FAIL | PASS
+Missing not zero         | [(None,20),(20,20)], 50            | TypeError or ValueError       | ValueError - PASS             | PASS
+Threshold must be given  | calculate_grade(example)           | TypeError (no default)        | no error; silently used 50 -> Pass - FAIL | PASS
+Finite outputs           | [(1e308,1e308),(1e308,1e308)], 50  | finite totals or an error     | total_obtained=inf, total_maximum=inf - FAIL | PASS (ValueError)
+Any iterable             | generator of (5,10),(6,10), 50     | 11, 55.0                      | as expected - PASS            | PASS
+
+ADDITIONAL OBSERVATION (not a test; documented limitation, not fixed)
+  calculate_grade([(Decimal('49.99999999999999999'), 100)], 50)
+  -> {'total_obtained': 50.0, 'total_maximum': 100.0, 'percentage': 50.0, 'status': 'Fail'}
+  The status is mathematically correct, but the reported percentage (50.0) reads as a pass.
+  Same behaviour in original and corrected versions.
+
+RAW PYTEST OUTPUT FOLLOWS
+=========================
+
+########## RUN A: ORIGINAL COPILOT CODE ##########
+============================= test session starts =============================
+platform win32 -- Python 3.12.0, pytest-9.0.3, pluggy-1.6.0 -- C:\Python312\python.exe
+Fugue tests will be initialized with options:
+rootdir: C:\Users\WellCome\Downloads\student_grade_calculator
+plugins: anyio-4.13.0, dash-4.0.0, Faker-40.15.0, fugue-0.9.7, hydra-core-1.3.4, langsmith-0.9.2, locust-2.44.0, asyncio-1.4.0, cov-7.1.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 34 items
+
+test_grade_calculator.py::test_normal_scores_example_from_specification PASSED [  2%]
+test_grade_calculator.py::test_decimal_scores PASSED                     [  5%]
+test_grade_calculator.py::test_non_terminating_percentage PASSED         [  8%]
+test_grade_calculator.py::test_custom_passing_percentage_changes_status PASSED [ 11%]
+test_grade_calculator.py::test_exactly_at_passing_threshold_is_pass PASSED [ 14%]
+test_grade_calculator.py::test_slightly_below_threshold_is_fail PASSED   [ 17%]
+test_grade_calculator.py::test_slightly_above_threshold_is_pass PASSED   [ 20%]
+test_grade_calculator.py::test_below_threshold_not_rounded_up PASSED     [ 23%]
+test_grade_calculator.py::test_float_rounding_does_not_flip_exact_threshold PASSED [ 26%]
+test_grade_calculator.py::test_threshold_limits_0_and_100_are_valid PASSED [ 29%]
+test_grade_calculator.py::test_empty_assessments_rejected PASSED         [ 32%]
+test_grade_calculator.py::test_negative_score_rejected PASSED            [ 35%]
+test_grade_calculator.py::test_score_above_maximum_rejected PASSED       [ 38%]
+test_grade_calculator.py::test_zero_total_maximum_does_not_divide_by_zero PASSED [ 41%]
+test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[-1] PASSED [ 44%]
+test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[-0.01] PASSED [ 47%]
+test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[100.01] PASSED [ 50%]
+test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[150] PASSED [ 52%]
+test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[nan] PASSED [ 55%]
+test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[inf] PASSED [ 58%]
+test_grade_calculator.py::test_non_finite_score_rejected[nan] PASSED     [ 61%]
+test_grade_calculator.py::test_non_finite_score_rejected[inf] PASSED     [ 64%]
+test_grade_calculator.py::test_malformed_assessment_pair_rejected PASSED [ 67%]
+test_grade_calculator.py::test_wrong_type_score_raises_type_error[18] FAILED [ 70%]
+test_grade_calculator.py::test_wrong_type_score_raises_type_error[None] FAILED [ 73%]
+test_grade_calculator.py::test_wrong_type_score_raises_type_error[True] FAILED [ 76%]
+test_grade_calculator.py::test_wrong_type_passing_percentage_raises_type_error[50] FAILED [ 79%]
+test_grade_calculator.py::test_wrong_type_passing_percentage_raises_type_error[None] FAILED [ 82%]
+test_grade_calculator.py::test_wrong_type_passing_percentage_raises_type_error[True] FAILED [ 85%]
+test_grade_calculator.py::test_non_iterable_assessments_raises_type_error FAILED [ 88%]
+test_grade_calculator.py::test_wrong_type_score_is_not_treated_as_zero PASSED [ 91%]
+test_grade_calculator.py::test_passing_percentage_must_be_supplied FAILED [ 94%]
+test_grade_calculator.py::test_outputs_are_finite_numbers FAILED         [ 97%]
+test_grade_calculator.py::test_accepts_any_iterable_of_pairs PASSED      [100%]
+
+================================== FAILURES ===================================
+_________________ test_wrong_type_score_raises_type_error[18] _________________
+
+bad = '18'
+
+    @pytest.mark.parametrize("bad", ["18", None, True])
+    def test_wrong_type_score_raises_type_error(bad):
+        with pytest.raises(TypeError):
+>           calculate_grade([(bad, 20)], 50)
+
+test_grade_calculator.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+original_copilot_output\grade_calculator_copilot_original.py:50: in calculate_grade
+    obtained = _as_decimal(obtained_value, f"Assessment {assessment_count} obtained score")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = '18', name = 'Assessment 1 obtained score'
+
+    def _as_decimal(value, name):
+        """Convert supported numeric input to Decimal without accepting strings or booleans."""
+        if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+>           raise ValueError(f"{name} must be a number.")
+E           ValueError: Assessment 1 obtained score must be a number.
+
+original_copilot_output\grade_calculator_copilot_original.py:9: ValueError
+________________ test_wrong_type_score_raises_type_error[None] ________________
+
+bad = None
+
+    @pytest.mark.parametrize("bad", ["18", None, True])
+    def test_wrong_type_score_raises_type_error(bad):
+        with pytest.raises(TypeError):
+>           calculate_grade([(bad, 20)], 50)
+
+test_grade_calculator.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+original_copilot_output\grade_calculator_copilot_original.py:50: in calculate_grade
+    obtained = _as_decimal(obtained_value, f"Assessment {assessment_count} obtained score")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = None, name = 'Assessment 1 obtained score'
+
+    def _as_decimal(value, name):
+        """Convert supported numeric input to Decimal without accepting strings or booleans."""
+        if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+>           raise ValueError(f"{name} must be a number.")
+E           ValueError: Assessment 1 obtained score must be a number.
+
+original_copilot_output\grade_calculator_copilot_original.py:9: ValueError
+________________ test_wrong_type_score_raises_type_error[True] ________________
+
+bad = True
+
+    @pytest.mark.parametrize("bad", ["18", None, True])
+    def test_wrong_type_score_raises_type_error(bad):
+        with pytest.raises(TypeError):
+>           calculate_grade([(bad, 20)], 50)
+
+test_grade_calculator.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+original_copilot_output\grade_calculator_copilot_original.py:50: in calculate_grade
+    obtained = _as_decimal(obtained_value, f"Assessment {assessment_count} obtained score")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = True, name = 'Assessment 1 obtained score'
+
+    def _as_decimal(value, name):
+        """Convert supported numeric input to Decimal without accepting strings or booleans."""
+        if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+>           raise ValueError(f"{name} must be a number.")
+E           ValueError: Assessment 1 obtained score must be a number.
+
+original_copilot_output\grade_calculator_copilot_original.py:9: ValueError
+__________ test_wrong_type_passing_percentage_raises_type_error[50] ___________
+
+bad = '50'
+
+    @pytest.mark.parametrize("bad", ["50", None, True])
+    def test_wrong_type_passing_percentage_raises_type_error(bad):
+        with pytest.raises(TypeError):
+>           calculate_grade(EXAMPLE, bad)
+
+test_grade_calculator.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+original_copilot_output\grade_calculator_copilot_original.py:33: in calculate_grade
+    passing = _as_decimal(passing_percentage, "Passing percentage")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = '50', name = 'Passing percentage'
+
+    def _as_decimal(value, name):
+        """Convert supported numeric input to Decimal without accepting strings or booleans."""
+        if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+>           raise ValueError(f"{name} must be a number.")
+E           ValueError: Passing percentage must be a number.
+
+original_copilot_output\grade_calculator_copilot_original.py:9: ValueError
+_________ test_wrong_type_passing_percentage_raises_type_error[None] __________
+
+bad = None
+
+    @pytest.mark.parametrize("bad", ["50", None, True])
+    def test_wrong_type_passing_percentage_raises_type_error(bad):
+        with pytest.raises(TypeError):
+>           calculate_grade(EXAMPLE, bad)
+
+test_grade_calculator.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+original_copilot_output\grade_calculator_copilot_original.py:33: in calculate_grade
+    passing = _as_decimal(passing_percentage, "Passing percentage")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = None, name = 'Passing percentage'
+
+    def _as_decimal(value, name):
+        """Convert supported numeric input to Decimal without accepting strings or booleans."""
+        if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+>           raise ValueError(f"{name} must be a number.")
+E           ValueError: Passing percentage must be a number.
+
+original_copilot_output\grade_calculator_copilot_original.py:9: ValueError
+_________ test_wrong_type_passing_percentage_raises_type_error[True] __________
+
+bad = True
+
+    @pytest.mark.parametrize("bad", ["50", None, True])
+    def test_wrong_type_passing_percentage_raises_type_error(bad):
+        with pytest.raises(TypeError):
+>           calculate_grade(EXAMPLE, bad)
+
+test_grade_calculator.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+original_copilot_output\grade_calculator_copilot_original.py:33: in calculate_grade
+    passing = _as_decimal(passing_percentage, "Passing percentage")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = True, name = 'Passing percentage'
+
+    def _as_decimal(value, name):
+        """Convert supported numeric input to Decimal without accepting strings or booleans."""
+        if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+>           raise ValueError(f"{name} must be a number.")
+E           ValueError: Passing percentage must be a number.
+
+original_copilot_output\grade_calculator_copilot_original.py:9: ValueError
+_______________ test_non_iterable_assessments_raises_type_error _______________
+
+    def test_non_iterable_assessments_raises_type_error():
+        with pytest.raises(TypeError):
+>           calculate_grade(None, 50)
+
+test_grade_calculator.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+assessments = None, passing_percentage = 50
+
+    def calculate_grade(assessments, passing_percentage=50):
+        """Calculate grade details from an iterable of (obtained, maximum) score pairs.
+    
+        Returns a dictionary containing ``total_obtained``, ``total_maximum``,
+        ``percentage``, and ``status``. Scores and passing percentage may be integers,
+        floats, or Decimal values; booleans and numeric strings are not accepted.
+        """
+        try:
+            assessment_iterator = iter(assessments)
+        except TypeError:
+>           raise ValueError("Assessments must be a non-empty iterable of score pairs.") from None
+E           ValueError: Assessments must be a non-empty iterable of score pairs.
+
+original_copilot_output\grade_calculator_copilot_original.py:31: ValueError
+__________________ test_passing_percentage_must_be_supplied ___________________
+
+    def test_passing_percentage_must_be_supplied():
+        # The specification states the module must not assume one grading policy.
+        # A silent default (e.g. 50%) is such an assumption, so omitting it is an error.
+>       with pytest.raises(TypeError):
+E       Failed: DID NOT RAISE <class 'TypeError'>
+
+test_grade_calculator.py:167: Failed
+_______________________ test_outputs_are_finite_numbers _______________________
+
+    def test_outputs_are_finite_numbers():
+        # Very large (synthetic) maxima must not produce infinite totals.
+        try:
+            result = calculate_grade([(1e308, 1e308), (1e308, 1e308)], 50)
+        except (ValueError, OverflowError):
+            return  # rejecting unrepresentable totals is acceptable
+>       assert math.isfinite(result["total_obtained"])
+E       assert False
+E        +  where False = <built-in function isfinite>(inf)
+E        +    where <built-in function isfinite> = math.isfinite
+
+test_grade_calculator.py:179: AssertionError
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED test_grade_calculator.py::test_normal_scores_example_from_specification
+PASSED test_grade_calculator.py::test_decimal_scores
+PASSED test_grade_calculator.py::test_non_terminating_percentage
+PASSED test_grade_calculator.py::test_custom_passing_percentage_changes_status
+PASSED test_grade_calculator.py::test_exactly_at_passing_threshold_is_pass
+PASSED test_grade_calculator.py::test_slightly_below_threshold_is_fail
+PASSED test_grade_calculator.py::test_slightly_above_threshold_is_pass
+PASSED test_grade_calculator.py::test_below_threshold_not_rounded_up
+PASSED test_grade_calculator.py::test_float_rounding_does_not_flip_exact_threshold
+PASSED test_grade_calculator.py::test_threshold_limits_0_and_100_are_valid
+PASSED test_grade_calculator.py::test_empty_assessments_rejected
+PASSED test_grade_calculator.py::test_negative_score_rejected
+PASSED test_grade_calculator.py::test_score_above_maximum_rejected
+PASSED test_grade_calculator.py::test_zero_total_maximum_does_not_divide_by_zero
+PASSED test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[-1]
+PASSED test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[-0.01]
+PASSED test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[100.01]
+PASSED test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[150]
+PASSED test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[nan]
+PASSED test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[inf]
+PASSED test_grade_calculator.py::test_non_finite_score_rejected[nan]
+PASSED test_grade_calculator.py::test_non_finite_score_rejected[inf]
+PASSED test_grade_calculator.py::test_malformed_assessment_pair_rejected
+PASSED test_grade_calculator.py::test_wrong_type_score_is_not_treated_as_zero
+PASSED test_grade_calculator.py::test_accepts_any_iterable_of_pairs
+FAILED test_grade_calculator.py::test_wrong_type_score_raises_type_error[18]
+FAILED test_grade_calculator.py::test_wrong_type_score_raises_type_error[None]
+FAILED test_grade_calculator.py::test_wrong_type_score_raises_type_error[True]
+FAILED test_grade_calculator.py::test_wrong_type_passing_percentage_raises_type_error[50]
+FAILED test_grade_calculator.py::test_wrong_type_passing_percentage_raises_type_error[None]
+FAILED test_grade_calculator.py::test_wrong_type_passing_percentage_raises_type_error[True]
+FAILED test_grade_calculator.py::test_non_iterable_assessments_raises_type_error
+FAILED test_grade_calculator.py::test_passing_percentage_must_be_supplied - F...
+FAILED test_grade_calculator.py::test_outputs_are_finite_numbers - assert False
+======================== 9 failed, 25 passed in 0.73s =========================
+
+########## RUN B: CORRECTED CODE ##########
+============================= test session starts =============================
+platform win32 -- Python 3.12.0, pytest-9.0.3, pluggy-1.6.0 -- C:\Python312\python.exe
+Fugue tests will be initialized with options:
+rootdir: C:\Users\WellCome\Downloads\student_grade_calculator
+plugins: anyio-4.13.0, dash-4.0.0, Faker-40.15.0, fugue-0.9.7, hydra-core-1.3.4, langsmith-0.9.2, locust-2.44.0, asyncio-1.4.0, cov-7.1.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 34 items
+
+test_grade_calculator.py::test_normal_scores_example_from_specification PASSED [  2%]
+test_grade_calculator.py::test_decimal_scores PASSED                     [  5%]
+test_grade_calculator.py::test_non_terminating_percentage PASSED         [  8%]
+test_grade_calculator.py::test_custom_passing_percentage_changes_status PASSED [ 11%]
+test_grade_calculator.py::test_exactly_at_passing_threshold_is_pass PASSED [ 14%]
+test_grade_calculator.py::test_slightly_below_threshold_is_fail PASSED   [ 17%]
+test_grade_calculator.py::test_slightly_above_threshold_is_pass PASSED   [ 20%]
+test_grade_calculator.py::test_below_threshold_not_rounded_up PASSED     [ 23%]
+test_grade_calculator.py::test_float_rounding_does_not_flip_exact_threshold PASSED [ 26%]
+test_grade_calculator.py::test_threshold_limits_0_and_100_are_valid PASSED [ 29%]
+test_grade_calculator.py::test_empty_assessments_rejected PASSED         [ 32%]
+test_grade_calculator.py::test_negative_score_rejected PASSED            [ 35%]
+test_grade_calculator.py::test_score_above_maximum_rejected PASSED       [ 38%]
+test_grade_calculator.py::test_zero_total_maximum_does_not_divide_by_zero PASSED [ 41%]
+test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[-1] PASSED [ 44%]
+test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[-0.01] PASSED [ 47%]
+test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[100.01] PASSED [ 50%]
+test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[150] PASSED [ 52%]
+test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[nan] PASSED [ 55%]
+test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[inf] PASSED [ 58%]
+test_grade_calculator.py::test_non_finite_score_rejected[nan] PASSED     [ 61%]
+test_grade_calculator.py::test_non_finite_score_rejected[inf] PASSED     [ 64%]
+test_grade_calculator.py::test_malformed_assessment_pair_rejected PASSED [ 67%]
+test_grade_calculator.py::test_wrong_type_score_raises_type_error[18] PASSED [ 70%]
+test_grade_calculator.py::test_wrong_type_score_raises_type_error[None] PASSED [ 73%]
+test_grade_calculator.py::test_wrong_type_score_raises_type_error[True] PASSED [ 76%]
+test_grade_calculator.py::test_wrong_type_passing_percentage_raises_type_error[50] PASSED [ 79%]
+test_grade_calculator.py::test_wrong_type_passing_percentage_raises_type_error[None] PASSED [ 82%]
+test_grade_calculator.py::test_wrong_type_passing_percentage_raises_type_error[True] PASSED [ 85%]
+test_grade_calculator.py::test_non_iterable_assessments_raises_type_error PASSED [ 88%]
+test_grade_calculator.py::test_wrong_type_score_is_not_treated_as_zero PASSED [ 91%]
+test_grade_calculator.py::test_passing_percentage_must_be_supplied PASSED [ 94%]
+test_grade_calculator.py::test_outputs_are_finite_numbers PASSED         [ 97%]
+test_grade_calculator.py::test_accepts_any_iterable_of_pairs PASSED      [100%]
+
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED test_grade_calculator.py::test_normal_scores_example_from_specification
+PASSED test_grade_calculator.py::test_decimal_scores
+PASSED test_grade_calculator.py::test_non_terminating_percentage
+PASSED test_grade_calculator.py::test_custom_passing_percentage_changes_status
+PASSED test_grade_calculator.py::test_exactly_at_passing_threshold_is_pass
+PASSED test_grade_calculator.py::test_slightly_below_threshold_is_fail
+PASSED test_grade_calculator.py::test_slightly_above_threshold_is_pass
+PASSED test_grade_calculator.py::test_below_threshold_not_rounded_up
+PASSED test_grade_calculator.py::test_float_rounding_does_not_flip_exact_threshold
+PASSED test_grade_calculator.py::test_threshold_limits_0_and_100_are_valid
+PASSED test_grade_calculator.py::test_empty_assessments_rejected
+PASSED test_grade_calculator.py::test_negative_score_rejected
+PASSED test_grade_calculator.py::test_score_above_maximum_rejected
+PASSED test_grade_calculator.py::test_zero_total_maximum_does_not_divide_by_zero
+PASSED test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[-1]
+PASSED test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[-0.01]
+PASSED test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[100.01]
+PASSED test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[150]
+PASSED test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[nan]
+PASSED test_grade_calculator.py::test_invalid_passing_percentage_value_rejected[inf]
+PASSED test_grade_calculator.py::test_non_finite_score_rejected[nan]
+PASSED test_grade_calculator.py::test_non_finite_score_rejected[inf]
+PASSED test_grade_calculator.py::test_malformed_assessment_pair_rejected
+PASSED test_grade_calculator.py::test_wrong_type_score_raises_type_error[18]
+PASSED test_grade_calculator.py::test_wrong_type_score_raises_type_error[None]
+PASSED test_grade_calculator.py::test_wrong_type_score_raises_type_error[True]
+PASSED test_grade_calculator.py::test_wrong_type_passing_percentage_raises_type_error[50]
+PASSED test_grade_calculator.py::test_wrong_type_passing_percentage_raises_type_error[None]
+PASSED test_grade_calculator.py::test_wrong_type_passing_percentage_raises_type_error[True]
+PASSED test_grade_calculator.py::test_non_iterable_assessments_raises_type_error
+PASSED test_grade_calculator.py::test_wrong_type_score_is_not_treated_as_zero
+PASSED test_grade_calculator.py::test_passing_percentage_must_be_supplied
+PASSED test_grade_calculator.py::test_outputs_are_finite_numbers
+PASSED test_grade_calculator.py::test_accepts_any_iterable_of_pairs
+============================= 34 passed in 0.16s ==============================
